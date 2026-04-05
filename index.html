@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ABC Fun - 幼儿英语乐园</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink: #FF6B9D;
+  --purple: #C44DFF;
+  --blue: #4DA6FF;
+  --green: #51CF66;
+  --yellow: #FFD43B;
+  --orange: #FF922B;
+  --red: #FF6B6B;
+  --bg: #FFF5F9;
+  --card: #FFFFFF;
+  --shadow: 0 8px 32px rgba(200, 80, 160, 0.15);
+  --radius: 24px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+body { display: flex; flex-direction: column; }
+
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 20px;
+  transition: opacity 0.4s, transform 0.4s;
+  opacity: 0; pointer-events: none;
+  transform: scale(0.95);
+}
+.screen.active {
+  opacity: 1; pointer-events: auto;
+  transform: scale(1);
+}
+
+/* ===== Welcome Screen ===== */
+#welcome {
+  background: linear-gradient(135deg, #FFF5F9 0%, #F0E6FF 50%, #E6F4FF 100%);
+}
+.welcome-emoji {
+  font-size: 100px;
+  animation: float 3s ease-in-out infinite;
+}
+.welcome-title {
+  font-size: 42px; font-weight: 900;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 12px 0 4px;
+}
+.welcome-sub {
+  font-size: 18px; color: #8B7AA8; margin-bottom: 36px;
+}
+.btn-start {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: white; border: none; border-radius: 60px;
+  padding: 18px 64px; font-size: 22px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(196, 77, 255, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: pulse 2s ease-in-out infinite;
+}
+.btn-start:active {
+  transform: scale(0.95);
+  box-shadow: 0 4px 12px rgba(196, 77, 255, 0.25);
+}
+
+/* ===== Category Screen ===== */
+#categories {
+  background: linear-gradient(180deg, #FFF5F9 0%, #FFF 100%);
+}
+.cat-title {
+  font-size: 28px; font-weight: 800; color: #5A3E7A; margin-bottom: 8px;
+}
+.cat-sub {
+  font-size: 15px; color: #9B8BB4; margin-bottom: 28px;
+}
+.cat-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; width: 100%; max-width: 380px;
+}
+.cat-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 3px solid transparent;
+}
+.cat-card:active {
+  transform: scale(0.95);
+}
+.cat-card .emoji { font-size: 48px; }
+.cat-card .label { font-size: 16px; font-weight: 700; color: #5A3E7A; }
+.cat-card .label-en { font-size: 13px; color: #B8A8D0; }
+.cat-card[data-cat="animals"] { border-color: #FFD8E8; background: #FFF5F9; }
+.cat-card[data-cat="fruits"] { border-color: #D4F5D4; background: #F5FFF5; }
+.cat-card[data-cat="colors"] { border-color: #FFE8CC; background: #FFF9F0; }
+.cat-card[data-cat="numbers"] { border-color: #D4E8FF; background: #F0F7FF; }
+
+/* ===== Mode Screen ===== */
+#modes {
+  background: linear-gradient(180deg, #FFF5F9 0%, #FFF 100%);
+}
+.mode-grid {
+  display: flex; flex-direction: column;
+  gap: 14px; width: 100%; max-width: 360px;
+}
+.mode-card {
+  background: var(--card);
+  border-radius: 20px; padding: 20px 24px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 0.2s;
+  border: 3px solid transparent;
+}
+.mode-card:active { transform: scale(0.96); }
+.mode-card .m-emoji { font-size: 36px; }
+.mode-card .m-info { flex: 1; }
+.mode-card .m-title { font-size: 18px; font-weight: 700; color: #5A3E7A; }
+.mode-card .m-desc { font-size: 13px; color: #B8A8D0; margin-top: 2px; }
+.mode-card[data-mode="listen"] { border-color: #D4E8FF; }
+.mode-card[data-mode="speak"] { border-color: #FFD8E8; }
+.mode-card[data-mode="challenge"] { border-color: #FFE8CC; }
+.mode-card .m-arrow { font-size: 20px; color: #D0C0E8; }
+
+/* ===== Game Screen ===== */
+#game {
+  background: #FFF;
+  padding: 0;
+}
+.game-header {
+  width: 100%; padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #FFF; z-index: 10;
+}
+.btn-back {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: #F5F0FA; border: none; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.progress-bar {
+  flex: 1; height: 10px; background: #F0EBF5;
+  border-radius: 10px; margin: 0 14px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 10px;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.star-count {
+  font-size: 16px; font-weight: 700; color: var(--yellow);
+  display: flex; align-items: center; gap: 4px;
+}
+
+.game-body {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 20px; width: 100%;
+}
+.word-emoji {
+  font-size: 120px;
+  animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.word-emoji:active { transform: scale(0.9); }
+.word-emoji.shake { animation: shake 0.5s ease-in-out; }
+.word-emoji.celebrate { animation: celebrate 0.8s ease-in-out; }
+
+.word-text {
+  font-size: 44px; font-weight: 900; color: #5A3E7A;
+  margin-top: 12px; letter-spacing: 2px;
+  transition: opacity 0.3s;
+}
+.word-hint {
+  font-size: 16px; color: #B8A8D0; margin-top: 4px;
+}
+.word-phonetic {
+  font-size: 15px; color: #CCC0E0; margin-top: 6px;
+  font-style: italic;
+}
+
+.game-actions {
+  width: 100%; padding: 20px; padding-bottom: 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+
+.btn-listen {
+  width: 100%; max-width: 320px;
+  background: linear-gradient(135deg, var(--blue), #7C4DFF);
+  color: white; border: none; border-radius: 18px;
+  padding: 16px; font-size: 18px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 10px;
+  box-shadow: 0 6px 20px rgba(77, 166, 255, 0.3);
+  transition: transform 0.2s;
+}
+.btn-listen:active { transform: scale(0.96); }
+
+.btn-speak {
+  width: 100%; max-width: 320px;
+  background: linear-gradient(135deg, var(--pink), var(--red));
+  color: white; border: none; border-radius: 18px;
+  padding: 16px; font-size: 18px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 10px;
+  box-shadow: 0 6px 20px rgba(255, 107, 157, 0.3);
+  transition: transform 0.2s;
+}
+.btn-speak:active { transform: scale(0.96); }
+.btn-speak.recording {
+  animation: pulseRed 1s ease-in-out infinite;
+  box-shadow: 0 6px 30px rgba(255, 77, 77, 0.5);
+}
+
+.rec-timer {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; margin-top: 4px;
+}
+.rec-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--red);
+  animation: pulseRed 1s ease-in-out infinite;
+}
+.rec-text {
+  font-size: 15px; font-weight: 600; color: var(--red);
+}
+.rec-countdown {
+  font-size: 28px; font-weight: 900; color: var(--red);
+  min-width: 36px; text-align: center;
+}
+
+.btn-next {
+  width: 100%; max-width: 320px;
+  background: linear-gradient(135deg, var(--green), #20C997);
+  color: white; border: none; border-radius: 18px;
+  padding: 16px; font-size: 18px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 10px;
+  box-shadow: 0 6px 20px rgba(81, 207, 102, 0.3);
+  transition: transform 0.2s;
+  display: none;
+}
+.btn-next:active { transform: scale(0.96); }
+
+.feedback {
+  min-height: 48px; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700;
+  border-radius: 14px; padding: 10px 24px;
+  opacity: 0; transition: opacity 0.3s;
+}
+.feedback.show { opacity: 1; }
+.feedback.correct { color: var(--green); background: #E8FAE8; }
+.feedback.wrong { color: var(--orange); background: #FFF3E0; }
+.feedback.hint { color: var(--blue); background: #E8F4FF; }
+
+/* ===== Challenge Mode specific ===== */
+.challenge-prompt {
+  font-size: 22px; font-weight: 700; color: #8B7AA8;
+  margin-bottom: 16px; text-align: center;
+}
+.challenge-options {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; width: 100%; max-width: 340px;
+}
+.challenge-opt {
+  background: var(--card); border: 3px solid #F0EBF5;
+  border-radius: 18px; padding: 18px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  font-size: 40px; cursor: pointer;
+  transition: transform 0.2s, border-color 0.3s, background 0.3s;
+}
+.challenge-opt:active { transform: scale(0.94); }
+.challenge-opt .opt-text { font-size: 14px; font-weight: 700; color: #8B7AA8; }
+.challenge-opt.correct-pick {
+  border-color: var(--green); background: #E8FAE8;
+}
+.challenge-opt.wrong-pick {
+  border-color: var(--red); background: #FFE8E8;
+  animation: shake 0.4s ease-in-out;
+}
+
+/* ===== Result Screen ===== */
+#result {
+  background: linear-gradient(135deg, #FFF5F9 0%, #F0E6FF 50%, #E6F4FF 100%);
+}
+.result-emoji { font-size: 80px; animation: celebrate 1s ease-in-out infinite; }
+.result-title {
+  font-size: 32px; font-weight: 900; color: #5A3E7A;
+  margin: 12px 0;
+}
+.result-stars {
+  font-size: 40px; margin-bottom: 8px;
+  animation: bounceIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.result-detail {
+  font-size: 16px; color: #8B7AA8; margin-bottom: 32px;
+}
+.result-actions {
+  display: flex; gap: 14px;
+}
+.btn-retry, .btn-home {
+  border: none; border-radius: 18px;
+  padding: 14px 32px; font-size: 17px; font-weight: 700;
+  cursor: pointer; transition: transform 0.2s;
+}
+.btn-retry {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: white; box-shadow: 0 6px 20px rgba(196, 77, 255, 0.3);
+}
+.btn-home {
+  background: #F0EBF5; color: #8B7AA8;
+}
+.btn-retry:active, .btn-home:active { transform: scale(0.95); }
+
+/* ===== Confetti ===== */
+.confetti-container {
+  position: fixed; inset: 0; pointer-events: none; z-index: 999;
+  overflow: hidden;
+}
+.confetti {
+  position: absolute; width: 10px; height: 10px;
+  border-radius: 2px; top: -20px;
+  animation: confettiFall linear forwards;
+}
+
+/* ===== Nav Back ===== */
+.nav-top {
+  width: 100%; display: flex; padding: 16px 20px 0;
+  position: absolute; top: 0; left: 0; z-index: 10;
+}
+
+/* ===== Animations ===== */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes pulseRed {
+  0%, 100% { transform: scale(1); box-shadow: 0 6px 20px rgba(255, 77, 77, 0.3); }
+  50% { transform: scale(1.03); box-shadow: 0 8px 32px rgba(255, 77, 77, 0.5); }
+}
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px); }
+  40% { transform: translateX(12px); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(8px); }
+}
+@keyframes celebrate {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.2) rotate(-5deg); }
+  50% { transform: scale(1.1) rotate(5deg); }
+  75% { transform: scale(1.15) rotate(-3deg); }
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.slide-up { animation: slideUp 0.4s ease-out; }
+</style>
+</head>
+<body>
+
+<!-- ===== Welcome ===== -->
+<div id="welcome" class="screen active">
+  <div class="welcome-emoji">🌈</div>
+  <div class="welcome-title">ABC Fun</div>
+  <div class="welcome-sub">和小伙伴一起快乐学英语!</div>
+  <button class="btn-start" onclick="unlockAudioAndStart()">开始冒险 🚀</button>
+  <div style="margin-top:40px;font-size:13px;color:#C8B8E0;cursor:pointer;text-decoration:underline" onclick="runDiagnostic()">⚙️ 功能自检</div>
+  <pre id="diagResult" style="display:none;margin-top:12px;font-size:12px;color:#8B7AA8;background:#F5F0FA;border-radius:12px;padding:14px;text-align:left;max-width:360px;white-space:pre-wrap;line-height:1.8"></pre>
+</div>
+
+<!-- ===== Categories ===== -->
+<div id="categories" class="screen">
+  <div class="nav-top">
+    <button class="btn-back" onclick="showScreen('welcome')">←</button>
+  </div>
+  <div class="cat-title">选择主题</div>
+  <div class="cat-sub">你今天想学什么呀？</div>
+  <div class="cat-grid">
+    <div class="cat-card" data-cat="animals" onclick="selectCategory('animals')">
+      <span class="emoji">🐱</span>
+      <span class="label">动物</span>
+      <span class="label-en">Animals</span>
+    </div>
+    <div class="cat-card" data-cat="fruits" onclick="selectCategory('fruits')">
+      <span class="emoji">🍎</span>
+      <span class="label">水果</span>
+      <span class="label-en">Fruits</span>
+    </div>
+    <div class="cat-card" data-cat="colors" onclick="selectCategory('colors')">
+      <span class="emoji">🎨</span>
+      <span class="label">颜色</span>
+      <span class="label-en">Colors</span>
+    </div>
+    <div class="cat-card" data-cat="numbers" onclick="selectCategory('numbers')">
+      <span class="emoji">🔢</span>
+      <span class="label">数字</span>
+      <span class="label-en">Numbers</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Mode Selection ===== -->
+<div id="modes" class="screen">
+  <div class="nav-top">
+    <button class="btn-back" onclick="showScreen('categories')">←</button>
+  </div>
+  <div class="cat-title">选择玩法</div>
+  <div class="cat-sub" id="modeSubtitle">动物 Animals</div>
+  <div class="mode-grid">
+    <div class="mode-card" data-mode="listen" onclick="startGame('listen')">
+      <span class="m-emoji">👂</span>
+      <div class="m-info">
+        <div class="m-title">听一听</div>
+        <div class="m-desc">听发音，认识新单词</div>
+      </div>
+      <span class="m-arrow">›</span>
+    </div>
+    <div class="mode-card" data-mode="speak" onclick="startGame('speak')">
+      <span class="m-emoji">🎤</span>
+      <div class="m-info">
+        <div class="m-title">跟我说</div>
+        <div class="m-desc">大声说英语，练口语</div>
+      </div>
+      <span class="m-arrow">›</span>
+    </div>
+    <div class="mode-card" data-mode="challenge" onclick="startGame('challenge')">
+      <span class="m-emoji">⭐</span>
+      <div class="m-info">
+        <div class="m-title">闯关赛</div>
+        <div class="m-desc">听单词，选图片，赢星星</div>
+      </div>
+      <span class="m-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Game ===== -->
+<div id="game" class="screen">
+  <div class="game-header">
+    <button class="btn-back" onclick="exitGame()">←</button>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="star-count">⭐ <span id="starCount">0</span></div>
+  </div>
+  <div class="game-body" id="gameBody"></div>
+  <div class="game-actions" id="gameActions"></div>
+</div>
+
+<!-- ===== Result ===== -->
+<div id="result" class="screen">
+  <div class="result-emoji" id="resultEmoji">🎉</div>
+  <div class="result-title" id="resultTitle">太棒了!</div>
+  <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+  <div class="result-detail" id="resultDetail">你学会了 8 个单词!</div>
+  <div class="result-actions">
+    <button class="btn-home" onclick="showScreen('categories')">🏠 回主页</button>
+    <button class="btn-retry" onclick="replayCategory()">再玩一次 🔄</button>
+  </div>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confettiBox"></div>
+
+<script>
+// ==================== Data ====================
+const WORDS = {
+  animals: [
+    { emoji: '🐱', word: 'Cat', cn: '猫', phonetic: '/kæt/' },
+    { emoji: '🐶', word: 'Dog', cn: '狗', phonetic: '/dɒɡ/' },
+    { emoji: '🐟', word: 'Fish', cn: '鱼', phonetic: '/fɪʃ/' },
+    { emoji: '🐦', word: 'Bird', cn: '鸟', phonetic: '/bɜːrd/' },
+    { emoji: '🐻', word: 'Bear', cn: '熊', phonetic: '/beər/' },
+    { emoji: '🐷', word: 'Pig', cn: '猪', phonetic: '/pɪɡ/' },
+    { emoji: '🐸', word: 'Frog', cn: '青蛙', phonetic: '/frɒɡ/' },
+    { emoji: '🐰', word: 'Rabbit', cn: '兔子', phonetic: '/ˈræbɪt/' },
+  ],
+  fruits: [
+    { emoji: '🍎', word: 'Apple', cn: '苹果', phonetic: '/ˈæpəl/' },
+    { emoji: '🍌', word: 'Banana', cn: '香蕉', phonetic: '/bəˈnɑːnə/' },
+    { emoji: '🍊', word: 'Orange', cn: '橙子', phonetic: '/ˈɒrɪndʒ/' },
+    { emoji: '🍇', word: 'Grape', cn: '葡萄', phonetic: '/ɡreɪp/' },
+    { emoji: '🍓', word: 'Strawberry', cn: '草莓', phonetic: '/ˈstrɔːbəri/' },
+    { emoji: '🍉', word: 'Watermelon', cn: '西瓜', phonetic: '/ˈwɔːtərmelən/' },
+    { emoji: '🍑', word: 'Peach', cn: '桃子', phonetic: '/piːtʃ/' },
+    { emoji: '🍋', word: 'Lemon', cn: '柠檬', phonetic: '/ˈlemən/' },
+  ],
+  colors: [
+    { emoji: '❤️', word: 'Red', cn: '红色', phonetic: '/red/' },
+    { emoji: '💙', word: 'Blue', cn: '蓝色', phonetic: '/bluː/' },
+    { emoji: '💚', word: 'Green', cn: '绿色', phonetic: '/ɡriːn/' },
+    { emoji: '💛', word: 'Yellow', cn: '黄色', phonetic: '/ˈjeloʊ/' },
+    { emoji: '🧡', word: 'Orange', cn: '橙色', phonetic: '/ˈɒrɪndʒ/' },
+    { emoji: '💜', word: 'Purple', cn: '紫色', phonetic: '/ˈpɜːrpəl/' },
+    { emoji: '🩷', word: 'Pink', cn: '粉色', phonetic: '/pɪŋk/' },
+    { emoji: '🤍', word: 'White', cn: '白色', phonetic: '/waɪt/' },
+  ],
+  numbers: [
+    { emoji: '1️⃣', word: 'One', cn: '一', phonetic: '/wʌn/' },
+    { emoji: '2️⃣', word: 'Two', cn: '二', phonetic: '/tuː/' },
+    { emoji: '3️⃣', word: 'Three', cn: '三', phonetic: '/θriː/' },
+    { emoji: '4️⃣', word: 'Four', cn: '四', phonetic: '/fɔːr/' },
+    { emoji: '5️⃣', word: 'Five', cn: '五', phonetic: '/faɪv/' },
+    { emoji: '6️⃣', word: 'Six', cn: '六', phonetic: '/sɪks/' },
+    { emoji: '7️⃣', word: 'Seven', cn: '七', phonetic: '/ˈsevən/' },
+    { emoji: '8️⃣', word: 'Eight', cn: '八', phonetic: '/eɪt/' },
+  ],
+};
+
+const CAT_NAMES = {
+  animals: { cn: '动物', en: 'Animals' },
+  fruits: { cn: '水果', en: 'Fruits' },
+  colors: { cn: '颜色', en: 'Colors' },
+  numbers: { cn: '数字', en: 'Numbers' },
+};
+
+// ==================== State ====================
+let currentCat = '';
+let currentMode = '';
+let currentWords = [];
+let currentIndex = 0;
+let stars = 0;
+let isRecording = false;
+let recognition = null;
+let recTimer = null;
+let recCountdown = null;
+let audioUnlocked = false;
+let bestVoice = null;
+let speechSupported = 'speechSynthesis' in window;
+let recognitionSupported = 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+const REC_DURATION = 6;
+
+// ==================== Audio Unlock (Mobile) ====================
+const sharedAudio = document.createElement('audio');
+sharedAudio.setAttribute('playsinline', '');
+sharedAudio.setAttribute('webkit-playsinline', '');
+
+function unlockAudioAndStart() {
+  // 1) Unlock Web Speech API — must use audible volume on Android
+  if (speechSupported) {
+    pickBestVoice();
+    const utter = new SpeechSynthesisUtterance('OK');
+    utter.lang = 'en-US';
+    utter.rate = 5;
+    utter.volume = 0.3;
+    if (bestVoice) utter.voice = bestVoice;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // 2) Unlock AudioContext (for applause sound effects)
+  try {
+    const ctx = getAudioCtx();
+    const buf = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch(e) {}
+
+  // 3) Unlock <audio> element (for online TTS on desktop)
+  if (!isMobile) {
+    sharedAudio.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    const p = sharedAudio.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  audioUnlocked = true;
+  showScreen('categories');
+}
+
+// ==================== Voice Selection ====================
+let bestCnVoice = null;
+
+function pickBestVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return;
+
+  // --- English voice ---
+  const enPreferred = [
+    'Google US English',            // Android / Chrome — very natural
+    'Samantha (Enhanced)',          // macOS premium
+    'Samantha',                    // macOS standard
+    'Karen (Enhanced)', 'Karen',
+    'Moira (Enhanced)', 'Moira',
+    'Microsoft Zira',              // Windows
+    'Google UK English Female',
+    'English United States',       // Android fallback name
+  ];
+  for (const name of enPreferred) {
+    const v = voices.find(v => v.name.includes(name));
+    if (v) { bestVoice = v; break; }
+  }
+  if (!bestVoice) {
+    bestVoice = voices.find(v => /en.US/i.test(v.lang) && /female/i.test(v.name))
+      || voices.find(v => /en.US/i.test(v.lang))
+      || voices.find(v => v.lang.startsWith('en'));
+  }
+
+  // --- Chinese voice ---
+  const cnPreferred = [
+    'Google 普通话',                // Android / Chrome
+    'Tingting (Enhanced)', 'Tingting',  // macOS
+    'Lili (Enhanced)', 'Lili',
+    'Microsoft Yaoyao', 'Huihui',      // Windows
+    'Chinese China',                    // Android fallback
+    '普通话',                           // Android variant
+  ];
+  for (const name of cnPreferred) {
+    const v = voices.find(v => v.name.includes(name));
+    if (v) { bestCnVoice = v; break; }
+  }
+  if (!bestCnVoice) {
+    bestCnVoice = voices.find(v => /zh[-_]CN/i.test(v.lang))
+      || voices.find(v => /cmn/i.test(v.lang))
+      || voices.find(v => v.lang.startsWith('zh'));
+  }
+
+  console.log('[Voice] EN:', bestVoice?.name, '| CN:', bestCnVoice?.name, '| Total:', voices.length);
+}
+
+if (speechSupported) {
+  pickBestVoice();
+  window.speechSynthesis.onvoiceschanged = () => pickBestVoice();
+  // Android: voices may load late, poll a few times
+  setTimeout(pickBestVoice, 100);
+  setTimeout(pickBestVoice, 500);
+  setTimeout(pickBestVoice, 1500);
+}
+
+// ==================== Screen Navigation ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ==================== Category & Mode ====================
+function selectCategory(cat) {
+  currentCat = cat;
+  const info = CAT_NAMES[cat];
+  document.getElementById('modeSubtitle').textContent = `${info.cn} ${info.en}`;
+  showScreen('modes');
+}
+
+function replayCategory() {
+  startGame(currentMode);
+}
+
+// ==================== Speech Synthesis ====================
+let secondaryAudio = null;
+
+function getSecondaryAudio() {
+  if (!secondaryAudio) {
+    secondaryAudio = document.createElement('audio');
+    secondaryAudio.setAttribute('playsinline', '');
+  }
+  return secondaryAudio;
+}
+
+function playOnlineAudio(url, audioEl) {
+  return new Promise((resolve, reject) => {
+    const el = audioEl || sharedAudio;
+    el.pause();
+    el.currentTime = 0;
+
+    const timeout = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 4000);
+
+    const onEnded = () => { cleanup(); resolve(); };
+    const onError = () => { cleanup(); reject(new Error('tts failed')); };
+    function cleanup() {
+      clearTimeout(timeout);
+      el.removeEventListener('ended', onEnded);
+      el.removeEventListener('error', onError);
+    }
+    el.addEventListener('ended', onEnded, { once: true });
+    el.addEventListener('error', onError, { once: true });
+
+    el.src = url;
+    el.volume = 1.0;
+    const p = el.play();
+    if (p && p.catch) p.catch(() => { cleanup(); reject(new Error('play blocked')); });
+  });
+}
+
+function speakLocal(text, lang, rate, pitch, voice) {
+  if (!speechSupported) return Promise.resolve();
+  return new Promise(resolve => {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang;
+    utter.rate = rate;
+    utter.pitch = pitch;
+    utter.volume = 1.0;
+    if (voice) utter.voice = voice;
+    utter.onend = resolve;
+    utter.onerror = resolve;
+
+    // Android workaround: sometimes speak() silently fails, use a watchdog
+    let done = false;
+    const origResolve = resolve;
+    const watchdog = setTimeout(() => { if (!done) origResolve(); }, 5000);
+    utter.onend = () => { done = true; clearTimeout(watchdog); origResolve(); };
+    utter.onerror = () => { done = true; clearTimeout(watchdog); origResolve(); };
+
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+// --- Main speak functions: mobile = local only, desktop = online + fallback ---
+function speak(text, rate = 0.75) {
+  window.speechSynthesis.cancel();
+  if (isMobile) {
+    return speakLocal(text, 'en-US', rate, 1.15, bestVoice);
+  }
+  const encoded = encodeURIComponent(text);
+  const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encoded}&ttsspeed=0.5`;
+  return playOnlineAudio(url, sharedAudio).catch(() => speakLocal(text, 'en-US', rate, 1.15, bestVoice));
+}
+
+function speakChinese(text) {
+  const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, '').trim();
+  if (!clean) return Promise.resolve();
+
+  if (isMobile) {
+    return speakLocal(clean, 'zh-CN', 1.05, 1.3, bestCnVoice);
+  }
+  const encoded = encodeURIComponent(clean);
+  const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}&ttsspeed=1`;
+  return playOnlineAudio(url, getSecondaryAudio()).catch(() => speakLocal(clean, 'zh-CN', 1.05, 1.3, bestCnVoice));
+}
+
+// ==================== Mic Permission ====================
+let micAllowed = false;
+
+async function ensureMic() {
+  if (micAllowed) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showFeedback('hint', '❌ 你的浏览器不支持麦克风，请用 Chrome 打开');
+    return false;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+    micAllowed = true;
+    return true;
+  } catch (e) {
+    console.warn('[Mic] Permission denied:', e.name, e.message);
+    if (e.name === 'NotAllowedError') {
+      showFeedback('hint', '🎙️ 请允许使用麦克风！点击地址栏的锁图标开启权限');
+    } else if (e.name === 'NotFoundError') {
+      showFeedback('hint', '🎙️ 没有检测到麦克风设备');
+    } else {
+      showFeedback('hint', '🎙️ 麦克风启动失败：' + e.message);
+    }
+    return false;
+  }
+}
+
+// ==================== Environment Check ====================
+function checkSecureContext() {
+  const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!isSecure) {
+    console.warn('[Check] NOT a secure context. Speech recognition will fail on mobile.');
+    console.warn('[Check] Access via https:// or localhost instead of', location.origin);
+  }
+  return isSecure;
+}
+
+const isSecureCtx = checkSecureContext();
+
+// ==================== Speech Recognition ====================
+let wantStop = false;
+let recCallback = null;
+let recAlternatives = [];
+let recGotResult = false;
+let recHadError = '';
+
+async function startRecognition(onResult) {
+  if (!recognitionSupported) {
+    onResult(null, 'not_supported');
+    return;
+  }
+
+  if (!isSecureCtx) {
+    onResult(null, 'insecure');
+    return;
+  }
+
+  const hasMic = await ensureMic();
+  if (!hasMic) {
+    onResult(null, 'no_mic');
+    return;
+  }
+
+  wantStop = false;
+  recCallback = onResult;
+  recAlternatives = [];
+  recGotResult = false;
+  recHadError = '';
+
+  launchRecognizer();
+  isRecording = true;
+  startRecTimer();
+}
+
+function launchRecognizer() {
+  if (recognition) {
+    try { recognition.abort(); } catch(e) {}
+  }
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRec();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 5;
+  recognition.continuous = true;
+
+  recognition.onresult = (e) => {
+    recGotResult = true;
+    recAlternatives = [];
+    for (let r = 0; r < e.results.length; r++) {
+      for (let a = 0; a < e.results[r].length; a++) {
+        recAlternatives.push(e.results[r][a].transcript.toLowerCase().trim());
+      }
+    }
+  };
+
+  recognition.onerror = (e) => {
+    console.warn('[SpeechRec] Error:', e.error, e.message);
+    recHadError = e.error;
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    if (e.error === 'not-allowed') {
+      wantStop = true;
+      return;
+    }
+  };
+
+  recognition.onend = () => {
+    if (!wantStop && isRecording) {
+      try { launchRecognizer(); recognition.start(); } catch(e) {}
+      return;
+    }
+    finishRecognition();
+  };
+
+  try {
+    recognition.start();
+  } catch(e) {
+    console.warn('[SpeechRec] Start failed:', e);
+    recHadError = 'start_failed';
+    finishRecognition();
+  }
+}
+
+function stopRecognition() {
+  wantStop = true;
+  clearRecTimer();
+  if (recognition) {
+    try { recognition.stop(); } catch(e) {
+      finishRecognition();
+    }
+  }
+}
+
+function finishRecognition() {
+  isRecording = false;
+  clearRecTimer();
+  updateSpeakBtnState(false);
+  const cb = recCallback;
+  recCallback = null;
+  if (!cb) return;
+
+  if (recGotResult && recAlternatives.length) {
+    cb(recAlternatives, 'ok');
+  } else if (recHadError === 'not-allowed') {
+    cb(null, 'not_allowed');
+  } else if (recHadError === 'network') {
+    cb(null, 'network');
+  } else {
+    cb(null, 'no_speech');
+  }
+}
+
+function startRecTimer() {
+  let remaining = REC_DURATION;
+  updateCountdownUI(remaining);
+  recCountdown = setInterval(() => {
+    remaining--;
+    updateCountdownUI(remaining);
+    if (remaining <= 0) {
+      stopRecognition();
+    }
+  }, 1000);
+}
+
+function clearRecTimer() {
+  if (recCountdown) { clearInterval(recCountdown); recCountdown = null; }
+  const el = document.getElementById('recTimerUI');
+  if (el) el.style.display = 'none';
+}
+
+function updateCountdownUI(sec) {
+  const el = document.getElementById('recTimerUI');
+  if (!el) return;
+  el.style.display = 'flex';
+  const numEl = el.querySelector('.rec-countdown');
+  if (numEl) numEl.textContent = sec;
+}
+
+function updateSpeakBtnState(recording) {
+  const btn = document.querySelector('.btn-speak');
+  if (!btn) return;
+  if (recording) {
+    btn.classList.add('recording');
+    btn.innerHTML = '⏹️ 点击结束录音';
+  } else {
+    btn.classList.remove('recording');
+    if (currentMode === 'speak') btn.innerHTML = '🎤 跟着说';
+    else btn.innerHTML = '🎤 我来说';
+  }
+}
+
+// ==================== Applause Sound Effect ====================
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playApplause() {
+  const ctx = getAudioCtx();
+  const now = ctx.currentTime;
+  const clapCount = 6;
+
+  for (let i = 0; i < clapCount; i++) {
+    const t = now + i * 0.12;
+    playSingleClap(ctx, t, 0.5 + Math.random() * 0.3);
+  }
+
+  playChime(ctx, now + 0.1);
+}
+
+function playSingleClap(ctx, time, volume) {
+  const bufferSize = ctx.sampleRate * 0.06;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    const env = Math.exp(-i / (bufferSize * 0.15));
+    data[i] = (Math.random() * 2 - 1) * env;
+  }
+
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1800 + Math.random() * 1200;
+  filter.Q.value = 0.8;
+
+  const gain = ctx.createGain();
+  gain.gain.value = volume;
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  source.start(time);
+}
+
+function playChime(ctx, time) {
+  const freqs = [523, 659, 784];
+  freqs.forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = f;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, time + i * 0.12);
+    gain.gain.linearRampToValueAtTime(0.15, time + i * 0.12 + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + i * 0.12 + 0.5);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(time + i * 0.12);
+    osc.stop(time + i * 0.12 + 0.6);
+  });
+}
+
+// ==================== Random Encouragement ====================
+const ENCOURAGEMENTS = [
+  '🎉 太棒了！你是小天才！',
+  '🌟 哇，发音超级标准！',
+  '👏 说得真好听！老师都要鼓掌了！',
+  '🏆 你太厉害了，继续加油！',
+  '✨ 完美！你的英语越来越好了！',
+  '🎊 了不起！一次就说对了！',
+  '🌈 真棒！你是最闪亮的小星星！',
+  '🦸 哇哦，像英语小超人一样！',
+  '💖 好厉害呀，妈妈一定很骄傲！',
+  '🎵 你的声音像小鸟一样好听！',
+  '🚀 太酷了！英语说得越来越溜！',
+  '🌻 阳光宝贝，说得真好！',
+  '🐱 小猫咪都在给你鼓掌呢！',
+  '💫 简直是天才小baby！',
+  '🎈 棒棒棒！再来一个吧！',
+  '🍭 甜甜的声音，甜甜的英语！',
+  '🦋 像蝴蝶一样优美的发音！',
+  '🏅 恭喜你获得发音金牌！',
+];
+
+function randomEncouragement() {
+  return ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+}
+
+function celebrateCorrect() {
+  playApplause();
+  const msg = randomEncouragement();
+  showFeedback('correct', msg);
+  addStar();
+  showNextButton();
+  setTimeout(() => speakChinese(msg), 900);
+}
+
+// ==================== Game Engine ====================
+function startGame(mode) {
+  currentMode = mode;
+  currentWords = shuffle([...WORDS[currentCat]]);
+  currentIndex = 0;
+  stars = 0;
+  document.getElementById('starCount').textContent = '0';
+  showScreen('game');
+  renderCurrentWord();
+}
+
+function exitGame() {
+  stopRecognition();
+  window.speechSynthesis.cancel();
+  showScreen('modes');
+}
+
+function renderCurrentWord() {
+  if (currentIndex >= currentWords.length) {
+    showResult();
+    return;
+  }
+
+  const word = currentWords[currentIndex];
+  const progress = ((currentIndex) / currentWords.length) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('starCount').textContent = stars;
+
+  const body = document.getElementById('gameBody');
+  const actions = document.getElementById('gameActions');
+
+  if (currentMode === 'listen') renderListenMode(body, actions, word);
+  else if (currentMode === 'speak') renderSpeakMode(body, actions, word);
+  else if (currentMode === 'challenge') renderChallengeMode(body, actions, word);
+}
+
+// ---------- Listen Mode ----------
+function renderListenMode(body, actions, word) {
+  body.innerHTML = `
+    <div class="word-emoji slide-up" onclick="speak('${word.word}', 0.65)">${word.emoji}</div>
+    <div class="word-text slide-up">${word.word}</div>
+    <div class="word-hint slide-up">${word.cn}</div>
+    <div class="word-phonetic slide-up">${word.phonetic}</div>
+  `;
+  actions.innerHTML = `
+    <button class="btn-listen" onclick="speak('${word.word}', 0.55)">
+      🔊 听发音
+    </button>
+    <button class="btn-speak" onclick="listenModeTrySpeak('${word.word}')">
+      🎤 我来说
+    </button>
+    <div class="rec-timer" id="recTimerUI" style="display:none">
+      <span class="rec-dot"></span>
+      <span class="rec-text">正在听...</span>
+      <span class="rec-countdown">${REC_DURATION}</span>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btnNext" onclick="nextWord()">
+      下一个 →
+    </button>
+  `;
+  speak(word.word, 0.55);
+}
+
+function listenModeTrySpeak(targetWord) {
+  if (isRecording) { stopRecognition(); return; }
+
+  updateSpeakBtnState(true);
+  showFeedback('hint', '🎙️ 请大声说出这个单词！');
+
+  startRecognition((results, status) => {
+    updateSpeakBtnState(false);
+
+    if (status === 'not_supported') {
+      showFeedback('hint', '😅 你的浏览器不支持语音识别，请用 Chrome 打开');
+      return;
+    }
+    if (status === 'insecure') {
+      showFeedback('hint', '🔒 语音识别需要 HTTPS。请用电脑 localhost 访问，或参考页面底部说明');
+      return;
+    }
+    if (status === 'no_mic' || status === 'not_allowed') {
+      return;
+    }
+    if (status === 'network') {
+      showFeedback('hint', '🌐 网络错误，语音识别服务连接失败');
+      return;
+    }
+    if (!results || status === 'no_speech') {
+      showFeedback('hint', '🤔 没听清楚，再试一次？');
+      return;
+    }
+
+    const target = targetWord.toLowerCase();
+    const matched = results.some(r => r.includes(target) || target.includes(r));
+
+    if (matched) {
+      celebrateCorrect();
+    } else {
+      showFeedback('wrong', `💪 再试试！听到的是 "${results[0]}"`);
+    }
+  });
+}
+
+// ---------- Speak Mode ----------
+function renderSpeakMode(body, actions, word) {
+  body.innerHTML = `
+    <div class="word-emoji slide-up" onclick="speak('${word.word}', 0.65)">${word.emoji}</div>
+    <div class="word-text slide-up" style="opacity:0.3; filter:blur(4px)" id="hiddenWord">${word.word}</div>
+    <div class="word-hint slide-up">${word.cn}</div>
+  `;
+  actions.innerHTML = `
+    <button class="btn-listen" onclick="speak('${word.word}', 0.55)">
+      🔊 先听一遍
+    </button>
+    <button class="btn-speak" onclick="speakModeRecord('${word.word}')">
+      🎤 跟着说
+    </button>
+    <div class="rec-timer" id="recTimerUI" style="display:none">
+      <span class="rec-dot"></span>
+      <span class="rec-text">正在听...</span>
+      <span class="rec-countdown">${REC_DURATION}</span>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btnNext" onclick="nextWord()">
+      下一个 →
+    </button>
+  `;
+  speak(word.word, 0.55);
+}
+
+function speakModeRecord(targetWord) {
+  if (isRecording) { stopRecognition(); return; }
+
+  updateSpeakBtnState(true);
+  showFeedback('hint', '🎙️ 请大声说出这个单词！');
+
+  startRecognition((results, status) => {
+    updateSpeakBtnState(false);
+
+    if (status === 'not_supported') {
+      showFeedback('hint', '😅 你的浏览器不支持语音识别，请用 Chrome 打开');
+      revealWord();
+      return;
+    }
+    if (status === 'insecure') {
+      showFeedback('hint', '🔒 语音识别需要 HTTPS。请用电脑 localhost 访问，或参考页面底部说明');
+      revealWord();
+      return;
+    }
+    if (status === 'no_mic' || status === 'not_allowed') {
+      revealWord();
+      return;
+    }
+    if (status === 'network') {
+      showFeedback('hint', '🌐 网络错误，语音识别服务连接失败');
+      return;
+    }
+    if (!results || status === 'no_speech') {
+      showFeedback('hint', '🎙️ 没听到声音，大声一点试试？');
+      return;
+    }
+
+    const target = targetWord.toLowerCase();
+    const matched = results.some(r => r.includes(target) || target.includes(r));
+
+    if (matched) {
+      revealWord();
+      celebrateCorrect();
+    } else {
+      showFeedback('wrong', `🤗 加油！听到的是 "${results[0]}"，再来一次！`);
+    }
+  });
+}
+
+function revealWord() {
+  const el = document.getElementById('hiddenWord');
+  if (el) { el.style.opacity = '1'; el.style.filter = 'none'; }
+}
+
+// ---------- Challenge Mode ----------
+function renderChallengeMode(body, actions, word) {
+  const others = currentWords.filter(w => w.word !== word.word);
+  const options = shuffle([word, ...shuffle(others).slice(0, 3)]);
+
+  body.innerHTML = `
+    <div class="challenge-prompt slide-up">🔊 听单词，选图片！</div>
+    <div class="challenge-options" id="challengeOptions">
+      ${options.map(o => `
+        <div class="challenge-opt slide-up" onclick="checkChallenge(this, '${o.word}', '${word.word}')">
+          <span>${o.emoji}</span>
+          <span class="opt-text">${o.cn}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  actions.innerHTML = `
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btnNext" onclick="nextWord()">
+      下一个 →
+    </button>
+  `;
+  speak(word.word, 0.55);
+}
+
+function checkChallenge(el, picked, correct) {
+  const optionEls = document.querySelectorAll('.challenge-opt');
+  if (el.classList.contains('correct-pick') || el.classList.contains('wrong-pick')) return;
+
+  if (picked === correct) {
+    el.classList.add('correct-pick');
+    optionEls.forEach(o => o.style.pointerEvents = 'none');
+    celebrateCorrect();
+  } else {
+    el.classList.add('wrong-pick');
+    showFeedback('wrong', '😊 不对哦，再听一遍！');
+    setTimeout(() => {
+      el.classList.remove('wrong-pick');
+      speak(correct, 0.55);
+    }, 800);
+  }
+}
+
+// ==================== Helpers ====================
+function nextWord() {
+  currentIndex++;
+  renderCurrentWord();
+}
+
+function showFeedback(type, msg) {
+  const fb = document.getElementById('feedback');
+  if (!fb) return;
+  fb.className = `feedback show ${type}`;
+  fb.textContent = msg;
+}
+
+function showNextButton() {
+  const btn = document.getElementById('btnNext');
+  if (btn) btn.style.display = 'flex';
+}
+
+function addStar() {
+  stars++;
+  const el = document.getElementById('starCount');
+  el.textContent = stars;
+  el.style.transform = 'scale(1.4)';
+  setTimeout(() => el.style.transform = 'scale(1)', 300);
+}
+
+function showResult() {
+  const total = currentWords.length;
+  const pct = stars / total;
+  let emoji, title, starText;
+
+  if (pct >= 0.8) {
+    emoji = '🏆'; title = '太厉害了！'; starText = '⭐'.repeat(3);
+    launchConfetti();
+  } else if (pct >= 0.5) {
+    emoji = '🎉'; title = '做得不错！'; starText = '⭐'.repeat(2);
+  } else {
+    emoji = '💪'; title = '继续加油！'; starText = '⭐';
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultStars').textContent = starText;
+  document.getElementById('resultDetail').textContent =
+    `你获得了 ${stars} 颗星星（共 ${total} 题）`;
+
+  document.getElementById('progressFill').style.width = '100%';
+  showScreen('result');
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ==================== Diagnostic ====================
+async function runDiagnostic() {
+  const el = document.getElementById('diagResult');
+  el.style.display = 'block';
+  let r = '';
+
+  const ok = '✅';
+  const no = '❌';
+  const warn = '⚠️';
+
+  r += `📱 设备: ${isMobile ? '手机' : '电脑'}\n`;
+  r += `🌐 地址: ${location.origin}\n`;
+
+  const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  r += `🔒 安全环境(HTTPS): ${secure ? ok : no + ' 语音识别需要HTTPS'}\n`;
+
+  r += `🔊 语音合成: ${speechSupported ? ok : no}\n`;
+
+  const voices = window.speechSynthesis?.getVoices() || [];
+  r += `🗣️ 发音人数量: ${voices.length}\n`;
+  r += `   英语: ${bestVoice ? ok + ' ' + bestVoice.name : no + ' 未找到'}\n`;
+  r += `   中文: ${bestCnVoice ? ok + ' ' + bestCnVoice.name : no + ' 未找到'}\n`;
+
+  r += `🎤 语音识别API: ${recognitionSupported ? ok : no + ' 请用Chrome浏览器'}\n`;
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    r += `🎙️ 麦克风API: ${ok}\n`;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      micAllowed = true;
+      r += `🎙️ 麦克风权限: ${ok} 已授权\n`;
+    } catch(e) {
+      r += `🎙️ 麦克风权限: ${no} ${e.name}: ${e.message}\n`;
+    }
+  } else {
+    r += `🎙️ 麦克风API: ${no} 不支持\n`;
+  }
+
+  if (!secure && isMobile) {
+    r += `\n${warn} 手机端语音识别需要 HTTPS！\n`;
+    r += `解决方案:\n`;
+    r += `1. 电脑端用 localhost:3456 访问可正常使用\n`;
+    r += `2. 手机端需要配置 HTTPS 证书\n`;
+    r += `   或使用 ngrok 等内网穿透工具\n`;
+  }
+
+  if (recognitionSupported && secure) {
+    r += `\n🧪 测试语音识别...\n`;
+    el.textContent = r;
+    try {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const testRec = new SpeechRec();
+      testRec.lang = 'en-US';
+      testRec.continuous = false;
+
+      await new Promise((resolve, reject) => {
+        testRec.onresult = () => { resolve(); };
+        testRec.onerror = (e) => { reject(e); };
+        testRec.onend = () => { resolve(); };
+        testRec.start();
+        setTimeout(() => { try { testRec.stop(); } catch(e) {} resolve(); }, 2000);
+      });
+      r += `🧪 语音识别启动: ${ok} 正常\n`;
+    } catch(e) {
+      r += `🧪 语音识别启动: ${no} ${e.error || e.message}\n`;
+    }
+  }
+
+  r += `\n检测完成!`;
+  el.textContent = r;
+}
+
+function launchConfetti() {
+  const box = document.getElementById('confettiBox');
+  box.innerHTML = '';
+  const colors = ['#FF6B9D','#C44DFF','#4DA6FF','#51CF66','#FFD43B','#FF922B'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.animationDuration = (2 + Math.random() * 2) + 's';
+    el.style.animationDelay = Math.random() * 1.5 + 's';
+    box.appendChild(el);
+  }
+  setTimeout(() => box.innerHTML = '', 5000);
+}
+</script>
+</body>
+</html>
